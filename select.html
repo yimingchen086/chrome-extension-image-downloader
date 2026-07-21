@@ -19,13 +19,27 @@
     .input-group input {
       padding: 6px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px;
     }
-    /* 設定數字輸入框寬度 */
-    .input-group input[type="number"] {
-      width: 60px;
+    .input-group input[type="number"] { width: 60px; }
+    .input-group input[type="text"] { width: 130px; }
+
+    /* UI Toggle Switch 樣式 */
+    .switch-group {
+      display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: bold; cursor: pointer; user-select: none;
     }
-    .input-group input[type="text"] {
-      width: 140px;
+    .switch {
+      position: relative; display: inline-block; width: 38px; height: 20px;
     }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #ccc; transition: .2s; border-radius: 20px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px;
+      background-color: white; transition: .2s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: #007bff; }
+    input:checked + .slider:before { transform: translateX(18px); }
 
     .tags-container {
       display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; font-weight: bold;
@@ -35,9 +49,7 @@
       background-color: #007bff; color: white; cursor: pointer;
       user-select: none; transition: all 0.15s ease; font-size: 12px;
     }
-    .ext-tag.inactive {
-      background-color: #f0f0f0; color: #666; border-color: #ccc;
-    }
+    .ext-tag.inactive { background-color: #f0f0f0; color: #666; border-color: #ccc; }
     
     .grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -71,7 +83,7 @@
 <body>
 
   <div class="toolbar">
-    <!-- 第一列：設定與按鈕 -->
+    <!-- 第一列：設定與開關 -->
     <div class="toolbar-row">
       <div class="input-group">
         <label for="folderInput">下載資料夾:</label>
@@ -83,11 +95,19 @@
         <input type="text" id="fileNameInput" placeholder="例如: image" value="download_image">
       </div>
 
-      <!-- 新增：起始編號欄位 -->
       <div class="input-group">
         <label for="startIndexInput">起始編號:</label>
         <input type="number" id="startIndexInput" value="1" min="0" step="1">
       </div>
+
+      <!-- 新增：高畫質優先 (自動過濾低畫質重複圖) Switch -->
+      <label class="switch-group" title="同檔名時，自動隱藏低畫質格式 (例如保留 PNG 隱藏 JPG)">
+        <span>畫質優先 (過濾重複低畫質圖):</span>
+        <div class="switch">
+          <input type="checkbox" id="qualityFilterSwitch">
+          <span class="slider"></span>
+        </div>
+      </label>
 
       <button id="selectAllBtn" class="btn-secondary">全選</button>
       <button id="deselectAllBtn" class="btn-secondary">全不選</button>
