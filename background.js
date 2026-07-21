@@ -3,32 +3,23 @@ const filenameMap = new Map();
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === 'download_images') {
-    const { urls, prefix } = message;
+    const { urls, prefix, folder } = message;
 
     urls.forEach((url, index) => {
-      // 產生補零流水號 (001, 002, 003...)
       const serialNumber = String(index + 1).padStart(3, '0');
       
-      // 從 URL 提取副檔名，若無則預設為 jpg
-      let extension = 'jpg';
-      try {
-        const parsedUrl = new URL(url);
-        const pathname = parsedUrl.pathname;
-        const extMatch = pathname.match(/\.([a-zA-Z0-9]+)$/);
-        if (extMatch) {
-          extension = extMatch[1];
-        }
-      } catch (e) {
-        // 使用預設副檔名
+      // 核心修正：精準提取原始檔案的完整副檔名 (例如 png, webp, gif, svg 等)
+      const extension = getOriginalExtension(url);
+
+      // 組合新檔名，保持原始副檔名不變
+      let newFilename = `${prefix}_${serialNumber}.${extension}`;
+
+      if (folder) {
+        newFilename = `${folder}/${newFilename}`;
       }
 
-      // 組合出你要的新檔名
-      const newFilename = `${prefix}_${serialNumber}.${extension}`;
-
-      // 紀錄這個 URL 對應的新檔名
       filenameMap.set(url, newFilename);
 
-      // 發起下載
       chrome.downloads.download({
         url: url,
         filename: newFilename,
@@ -38,20 +29,42 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 });
 
-// 核心修正：強制覆蓋伺服器指定的檔名
+// 精準抓取原網址副檔名的函式
+function getOriginalExtension(url) {
+  try {
+    // 先去除 URL 中的 query 參數 (?v=123) 與 hash (#section)
+    const cleanUrl = url.split('?')[0].split('#')[0];
+    
+    // 取得網址最後一個路徑段落
+    const filename = cleanUrl.split('/').pop();
+    
+    // 如果檔名中有點 (.)，提取最後的副檔名
+    if (filename && filename.includes('.')) {
+      const ext = filename.split('.').pop().toLowerCase();
+      // 確保副檔名長度合理 (避免抓到奇怪字串)
+      if (ext.length >= 1 && ext.length <= 5) {
+        return ext;
+      }
+    }
+  } catch (e) {
+    console.error('解析副檔名失敗:', e);
+  }
+  
+  // 若真的完全抓不到任何副檔名，預設維持 png（比 jpg 更不損檔案品質）
+  return 'png';
+}
+
+// 強制覆蓋伺服器指定的檔名，確保只換名字不變格式
 chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
-  // 檢查這個下載項目的 URL 是否在我們的對照表內
   if (filenameMap.has(item.url)) {
     const customFilename = filenameMap.get(item.url);
     
-    // 建議 Chrome 使用我們設定的檔名
     suggest({
       filename: customFilename,
       conflictAction: 'uniquify'
     });
 
-    // 建議後隨即清除紀錄
     filenameMap.delete(item.url);
-    return true; // 代表非同步處理
+    return true;
   }
 });

@@ -14,10 +14,10 @@
       display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: bold;
     }
     .input-group input {
-      padding: 6px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; width: 160px;
+      padding: 6px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; width: 150px;
     }
     .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
       gap: 15px; margin-top: 20px;
     }
     .card {
@@ -32,9 +32,15 @@
       position: absolute; top: 5px; left: 5px; background: rgba(0,0,0,0.6);
       color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px;
     }
-    /* 即時預覽最終檔名的小標籤 */
+    /* 資訊欄位：預覽檔名與檔案大小 */
+    .file-info-zone {
+      margin-top: 6px; font-size: 12px; display: flex; flex-direction: column; gap: 2px;
+    }
     .file-preview-name {
-      font-size: 11px; color: #666; margin-top: 4px; word-break: break-all;
+      word-break: break-all;
+    }
+    .file-size-badge {
+      color: #666; font-size: 11px; font-weight: normal;
     }
     button { padding: 8px 16px; cursor: pointer; border-radius: 4px; border: none; font-weight: bold; }
     .btn-primary { background: #007bff; color: white; }
@@ -44,7 +50,11 @@
 <body>
 
   <div class="toolbar">
-    <!-- 新增：檔名前綴設定輸入框 -->
+    <div class="input-group">
+      <label for="folderInput">下載資料夾:</label>
+      <input type="text" id="folderInput" placeholder="例如: my_photos">
+    </div>
+
     <div class="input-group">
       <label for="fileNameInput">檔案前綴:</label>
       <input type="text" id="fileNameInput" placeholder="例如: image" value="download_image">
