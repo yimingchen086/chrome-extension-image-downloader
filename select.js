@@ -278,6 +278,7 @@ function formatBytes(bytes) {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 }
 
+// startDownload 函式修改
 function startDownload() {
   const visibleCheckedBoxes = document.querySelectorAll('.card:not(.hidden) .img-checkbox:checked');
   
@@ -290,6 +291,9 @@ function startDownload() {
   const currentFolder = document.getElementById('folderInput').value.trim().replace(/^\/+|\/+$/g, '');
   const startInputVal = parseInt(document.getElementById('startIndexInput').value, 10);
   const startIndex = isNaN(startInputVal) ? 0 : startInputVal;
+  
+  // 讀取覆寫 Switch 的勾選狀態
+  const overwrite = document.getElementById('overwriteSwitch').checked;
 
   const selectedUrls = Array.from(visibleCheckedBoxes).map(cb => cb.dataset.url);
 
@@ -298,8 +302,8 @@ function startDownload() {
     urls: selectedUrls,
     prefix: currentPrefix,
     folder: currentFolder,
-    startIndex: startIndex
+    startIndex: startIndex,
+    overwrite: overwrite // 傳送覆寫參數
   });
 
-  alert(`已開始下載 ${selectedUrls.length} 張圖片！`);
 }

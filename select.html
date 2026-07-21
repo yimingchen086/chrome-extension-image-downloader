@@ -100,11 +100,20 @@
         <input type="number" id="startIndexInput" value="1" min="0" step="1">
       </div>
 
-      <!-- 新增：高畫質優先 (自動過濾低畫質重複圖) Switch -->
+      <!-- 畫質優先 Switch -->
       <label class="switch-group" title="同檔名時，自動隱藏低畫質格式 (例如保留 PNG 隱藏 JPG)">
-        <span>畫質優先 (過濾重複低畫質圖):</span>
+        <span>畫質優先:</span>
         <div class="switch">
           <input type="checkbox" id="qualityFilterSwitch">
+          <span class="slider"></span>
+        </div>
+      </label>
+
+      <!-- 新增：下載時覆寫同名檔案 Switch -->
+      <label class="switch-group" title="開啟後若目標目錄已有相同檔名，將直接覆蓋舊檔而不加序號 (1)">
+        <span>下載時覆寫同名檔:</span>
+        <div class="switch">
+          <input type="checkbox" id="overwriteSwitch">
           <span class="slider"></span>
         </div>
       </label>
