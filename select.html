@@ -8,16 +8,39 @@
     .toolbar {
       position: sticky; top: 0; background: white; padding: 15px; 
       border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
-      display: flex; gap: 12px; align-items: center; z-index: 100; flex-wrap: wrap;
+      display: flex; flex-direction: column; gap: 12px; z-index: 100;
+    }
+    .toolbar-row {
+      display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
     }
     .input-group {
       display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: bold;
     }
     .input-group input {
-      padding: 6px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; width: 150px;
+      padding: 6px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px;
     }
+    /* 設定數字輸入框寬度 */
+    .input-group input[type="number"] {
+      width: 60px;
+    }
+    .input-group input[type="text"] {
+      width: 140px;
+    }
+
+    .tags-container {
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; font-weight: bold;
+    }
+    .ext-tag {
+      padding: 4px 10px; border-radius: 16px; border: 1px solid #007bff;
+      background-color: #007bff; color: white; cursor: pointer;
+      user-select: none; transition: all 0.15s ease; font-size: 12px;
+    }
+    .ext-tag.inactive {
+      background-color: #f0f0f0; color: #666; border-color: #ccc;
+    }
+    
     .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
       gap: 15px; margin-top: 20px;
     }
     .card {
@@ -26,22 +49,20 @@
       position: relative; cursor: pointer; transition: transform 0.1s;
     }
     .card:hover { transform: translateY(-2px); }
+    .card.hidden { display: none !important; }
+
     .card img { max-width: 100%; height: 120px; object-fit: contain; display: block; margin: 0 auto; }
     .card input[type="checkbox"] { transform: scale(1.3); margin-top: 8px; cursor: pointer; }
     .card .index-badge {
       position: absolute; top: 5px; left: 5px; background: rgba(0,0,0,0.6);
       color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px;
     }
-    /* 資訊欄位：預覽檔名與檔案大小 */
     .file-info-zone {
       margin-top: 6px; font-size: 12px; display: flex; flex-direction: column; gap: 2px;
     }
-    .file-preview-name {
-      word-break: break-all;
-    }
-    .file-size-badge {
-      color: #666; font-size: 11px; font-weight: normal;
-    }
+    .file-preview-name { word-break: break-all; }
+    .file-size-badge { color: #666; font-size: 11px; font-weight: normal; }
+
     button { padding: 8px 16px; cursor: pointer; border-radius: 4px; border: none; font-weight: bold; }
     .btn-primary { background: #007bff; color: white; }
     .btn-secondary { background: #e0e0e0; }
@@ -50,22 +71,37 @@
 <body>
 
   <div class="toolbar">
-    <div class="input-group">
-      <label for="folderInput">下載資料夾:</label>
-      <input type="text" id="folderInput" placeholder="例如: my_photos">
+    <!-- 第一列：設定與按鈕 -->
+    <div class="toolbar-row">
+      <div class="input-group">
+        <label for="folderInput">下載資料夾:</label>
+        <input type="text" id="folderInput" placeholder="例如: my_photos">
+      </div>
+
+      <div class="input-group">
+        <label for="fileNameInput">檔案前綴:</label>
+        <input type="text" id="fileNameInput" placeholder="例如: image" value="download_image">
+      </div>
+
+      <!-- 新增：起始編號欄位 -->
+      <div class="input-group">
+        <label for="startIndexInput">起始編號:</label>
+        <input type="number" id="startIndexInput" value="1" min="0" step="1">
+      </div>
+
+      <button id="selectAllBtn" class="btn-secondary">全選</button>
+      <button id="deselectAllBtn" class="btn-secondary">全不選</button>
+      
+      <span id="selectedCount" style="font-size: 14px; font-weight: bold; color: #333;">已選擇: 0 張</span>
+      
+      <button id="confirmDownloadBtn" class="btn-primary" style="margin-left: auto;">下載選取的圖片</button>
     </div>
 
-    <div class="input-group">
-      <label for="fileNameInput">檔案前綴:</label>
-      <input type="text" id="fileNameInput" placeholder="例如: image" value="download_image">
+    <!-- 第二列：副檔名 Filter Tag -->
+    <div class="toolbar-row tags-container">
+      <span>類型過濾:</span>
+      <div id="tagContainer" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
     </div>
-
-    <button id="selectAllBtn" class="btn-secondary">全選</button>
-    <button id="deselectAllBtn" class="btn-secondary">全不選</button>
-    
-    <span id="selectedCount" style="font-size: 14px; font-weight: bold; color: #333;">已選擇: 0 張</span>
-    
-    <button id="confirmDownloadBtn" class="btn-primary" style="margin-left: auto;">下載選取的圖片</button>
   </div>
 
   <div class="grid" id="imageContainer"></div>
