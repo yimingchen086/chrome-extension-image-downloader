@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "HTML 順序圖片下載器",
+  "version": "1.1",
+  "description": "按照 HTML 標籤順序預覽、勾選並批量下載網頁圖片",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
