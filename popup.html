@@ -3,14 +3,20 @@
 <head>
   <meta charset="utf-8">
   <style>
-    body { width: 220px; padding: 10px; font-family: sans-serif; }
-    input, button { width: 100%; margin-bottom: 8px; padding: 6px; box-sizing: border-box; }
+    body { width: 180px; padding: 12px; font-family: sans-serif; text-align: center; margin: 0; }
+    h3 { margin-top: 0; margin-bottom: 12px; font-size: 15px; color: #333; }
+    button { 
+      width: 100%; padding: 10px; box-sizing: border-box; 
+      background-color: #007bff; color: white; border: none; 
+      border-radius: 4px; font-weight: bold; cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover { background-color: #0056b3; }
   </style>
 </head>
 <body>
   <h3>圖片批量下載</h3>
-  <input type="text" id="prefixInput" placeholder="輸入檔案前綴 (例如: image)" value="download_image">
-  <button id="downloadBtn">開始按順序下載</button>
+  <button id="downloadBtn">抓取頁面圖片</button>
 
   <script src="popup.js"></script>
 </body>
