@@ -1,11 +1,10 @@
 let imageUrls = [];
 let activeTags = new Set();
 
-// 品質權重設定：數字越大代表品質越高/越優先保留
 const FORMAT_QUALITY = {
   // 'svg': 100,
   'png': 90,
-  // 'avif': 80,
+  'avif': 80,
   'webp': 70,
   'jpeg': 60,
   'jpg': 60,
@@ -23,8 +22,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   const startIndexInput = document.getElementById('startIndexInput');
   const qualitySwitch = document.getElementById('qualityFilterSwitch');
 
-  if (data.downloadPrefix) {
+  // 1. 自動產生以日期時間命名的「預設新資料夾名稱」 (例: download_20260722_123816)
+  const defaultFolderName = generateTimestampFolderName();
+  folderInput.value = defaultFolderName;
+
+  // 2. 資料夾名稱變更時，自動連動設定檔案前綴
+  if (data.downloadPrefix && data.downloadPrefix !== 'image' && data.downloadPrefix !== 'download_image') {
     fileNameInput.value = data.downloadPrefix;
+  } else {
+    // 預設將前綴設為與資料夾相同
+    fileNameInput.value = defaultFolderName;
   }
 
   initTags();
@@ -35,7 +42,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('deselectAllBtn').addEventListener('click', () => toggleAllVisible(false));
   document.getElementById('confirmDownloadBtn').addEventListener('click', startDownload);
   
-  // 資料夾連動檔案前綴
+  // 資料夾名稱連動檔案前綴
   folderInput.addEventListener('input', () => {
     const folderValue = folderInput.value.trim();
     const folderNameOnly = folderValue.split('/').pop().trim();
@@ -46,9 +53,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   fileNameInput.addEventListener('input', updateCountAndNames);
   startIndexInput.addEventListener('input', updateCountAndNames);
 
-  // 監聽畫質優先開關切換
   qualitySwitch.addEventListener('change', filterImages);
 });
+
+// 自動產生基於日期時間的資料夾名稱 (例: download_20260722_153025)
+function generateTimestampFolderName() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const seconds = String(now.getSeconds()).padStart(2, '0');
+
+  return `download_${year}${month}${day}_${hours}${minutes}${seconds}`;
+}
 
 function getExtFromUrl(url) {
   const cleanUrl = url.split('?')[0].split('#')[0];
@@ -59,7 +78,6 @@ function getExtFromUrl(url) {
   return 'png';
 }
 
-// 提取圖片網址上的「原始主檔名」（去除目錄、副檔名與網址參數）
 function getBaseFilename(url) {
   const cleanUrl = url.split('?')[0].split('#')[0];
   const filenameWithExt = cleanUrl.split('/').pop();
@@ -102,18 +120,15 @@ function initTags() {
   });
 }
 
-// 綜合過濾邏輯：同時考量「Tag 類型」與「畫質優先 Switch」
 function filterImages() {
   const cards = document.querySelectorAll('.card');
   const isQualityFilterOn = document.getElementById('qualityFilterSwitch').checked;
 
-  // 1. 先處理同名圖片品質勝出者對照表
-  const bestCardsMap = new Map(); // baseName -> winning card element
+  const bestCardsMap = new Map();
 
   if (isQualityFilterOn) {
     cards.forEach(card => {
       const ext = card.dataset.ext;
-      // 只有符合 Tag 勾選的卡片才進入品質比對
       if (activeTags.has(ext)) {
         const url = card.dataset.url;
         const baseName = getBaseFilename(url);
@@ -122,7 +137,6 @@ function filterImages() {
         if (!bestCardsMap.has(baseName)) {
           bestCardsMap.set(baseName, { card, score: qualityScore });
         } else {
-          // 如果發現相同主檔名，比較兩者的品質權重
           if (qualityScore > bestCardsMap.get(baseName).score) {
             bestCardsMap.set(baseName, { card, score: qualityScore });
           }
@@ -131,21 +145,18 @@ function filterImages() {
     });
   }
 
-  // 2. 套用隱藏/顯示邏輯
   cards.forEach(card => {
     const ext = card.dataset.ext;
     const url = card.dataset.url;
     const baseName = getBaseFilename(url);
 
-    // 檢查 1: Tag 是否勾選
     const isTagActive = activeTags.has(ext);
 
-    // 檢查 2: 若開啟畫質過濾，是否為同主檔名中品質最高者
     let isBestQuality = true;
     if (isQualityFilterOn && isTagActive) {
       const winner = bestCardsMap.get(baseName);
       if (winner && winner.card !== card) {
-        isBestQuality = false; // 敗北者被標記為 false
+        isBestQuality = false;
       }
     }
 
@@ -278,12 +289,11 @@ function formatBytes(bytes) {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 }
 
-// startDownload 函式修改
+// 靜默下載（已移除 alert）
 function startDownload() {
   const visibleCheckedBoxes = document.querySelectorAll('.card:not(.hidden) .img-checkbox:checked');
   
   if (visibleCheckedBoxes.length === 0) {
-    alert('請至少勾選一張可見的圖片！');
     return;
   }
 
@@ -291,8 +301,6 @@ function startDownload() {
   const currentFolder = document.getElementById('folderInput').value.trim().replace(/^\/+|\/+$/g, '');
   const startInputVal = parseInt(document.getElementById('startIndexInput').value, 10);
   const startIndex = isNaN(startInputVal) ? 0 : startInputVal;
-  
-  // 讀取覆寫 Switch 的勾選狀態
   const overwrite = document.getElementById('overwriteSwitch').checked;
 
   const selectedUrls = Array.from(visibleCheckedBoxes).map(cb => cb.dataset.url);
@@ -303,7 +311,6 @@ function startDownload() {
     prefix: currentPrefix,
     folder: currentFolder,
     startIndex: startIndex,
-    overwrite: overwrite // 傳送覆寫參數
+    overwrite: overwrite
   });
-
 }
